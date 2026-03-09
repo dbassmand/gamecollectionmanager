@@ -1,0 +1,16 @@
+target/
+*.log
+*.class
+
+# Eclipse
+.project
+.classpath
+.settings/
+.metadata/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database local
+*.db
