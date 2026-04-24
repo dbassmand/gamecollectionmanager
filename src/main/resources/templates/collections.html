@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Colecciones</title>
+</head>
+<body>
+
+<h1>Mis colecciones</h1>
+
+<!-- MENSAJES -->
+<div th:if="${error}" style="color:red;">
+    <p th:text="${error}"></p>
+</div>
+
+<div th:if="${success}" style="color:green;">
+    <p th:text="${success}"></p>
+</div>
+
+<hr/>
+
+<!-- CREAR COLECCIÓN -->
+<h2>Crear nueva colección</h2>
+
+<form action="/collections/add" method="post">
+    <input type="text" name="name" placeholder="Nombre de la colección" required />
+    <button type="submit">Crear</button>
+</form>
+
+<hr/>
+
+<!-- LISTADO -->
+<h2>Listado de colecciones</h2>
+
+<ul>
+    <li th:each="col : ${collections}">
+        <a th:href="@{'/collections/' + ${col.id} + '/view'}"
+           th:text="${col.name}">
+        </a>
+    </li>
+</ul>
+
+</body>
+</html>

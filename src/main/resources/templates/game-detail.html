@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Detalle del juego</title>
+</head>
+<body>
+
+<h1 th:text="${game.name}"></h1>
+
+<img th:src="${game.backgroundImage}" width="400"/>
+
+<p><strong>Ya en colecciones:</strong></p>
+
+<ul th:if="${collectionsWithGame != null and !collectionsWithGame.isEmpty()}">
+    <li th:each="col : ${collectionsWithGame}"
+        th:text="${col.name}">
+    </li>
+</ul>
+
+<p th:if="${collectionsWithGame == null or collectionsWithGame.isEmpty()}">
+    No está en ninguna colección
+</p>
+
+<p><strong>Rating:</strong> <span th:text="${game.rating}"></span></p>
+
+<p><strong>Fecha lanzamiento:</strong> 
+    <span th:text="${game.released}"></span>
+</p>
+
+<p><strong>Slug:</strong> <span th:text="${game.slug}"></span></p>
+
+<p><strong>Géneros:</strong></p>
+
+<ul>
+    <li th:each="genre : ${game.genres}"
+        th:text="${genre}">
+    </li>
+</ul>
+
+<p><strong>Plataformas:</strong></p>
+
+<ul>
+    <li th:each="platform : ${game.platforms}"
+        th:text="${platform}">
+    </li>
+</ul>
+<p><strong>Descripción:</strong></p>
+<div th:utext="${game.description}"></div>
+
+<p><strong>Capturas:</strong></p>
+
+<div>
+    <img th:each="img : ${game.screenshots}"
+         th:src="${img}"
+         style="width:200px; margin:5px;" />
+</div>
+
+<br/>
+
+<h3>Añadir a colección</h3>
+
+<form action="/games/add" method="post">
+
+    <!-- datos del juego -->
+    <input type="hidden" name="rawgId" th:value="${game.id}" />
+    <input type="hidden" name="name" th:value="${game.name}" />
+    <input type="hidden" name="slug" th:value="${game.slug}" />
+    <input type="hidden" name="releaseDate" th:value="${game.released}" />
+    <input type="hidden" name="rating" th:value="${game.rating}" />
+    <input type="hidden" name="backgroundImage" th:value="${game.backgroundImage}" />
+
+    <!-- selector de colección -->
+    <select name="collectionId" required>
+        <option value="">-- Selecciona colección --</option>
+       <option th:each="col : ${collections}"
+	        th:value="${col.id}"
+	        th:text="${col.name + (collectionsWithGame.contains(col) ? ' (ya añadido)' : '')}">
+		</option>
+    </select>
+
+    <button type="submit">Guardar</button>
+
+</form>
+
+<a href="/collections/view">← Volver a colecciones</a>
+
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Colección</title>
+</head>
+<body>
+
+<h1>Juegos de la colección</h1>
+
+<ul>
+   <li th:each="game : ${games}" style="list-style: none; margin-bottom: 20px;">
+
+    <div style="border:1px solid #ccc; padding:10px; width:300px;">
+
+        <img th:src="${game.backgroundImage}" width="100%"/>
+
+        <h3 th:text="${game.name}"></h3>
+
+        <p>Rating: <span th:text="${game.rating}"></span></p>
+
+        <form th:action="@{'/collections/' + ${collectionId} + '/remove/' + ${game.id}}"
+              method="post"
+              onsubmit="return confirm('¿Seguro que quieres eliminar este juego?');">
+
+            <button type="submit">Eliminar</button>
+
+        </form>
+
+    </div>
+
+</li>
+</ul>
+
+</body>
+</html>

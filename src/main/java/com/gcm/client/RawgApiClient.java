@@ -1,8 +1,12 @@
 package com.gcm.client;
 
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestTemplate;
 
 import com.gcm.dto.RawgSearchResponseDTO;
 
@@ -27,6 +31,30 @@ public class RawgApiClient {
 										.build())
 									.retrieve()
 									.body(RawgSearchResponseDTO .class);
+	}
+	
+	@SuppressWarnings("unchecked")
+	public Map<String, Object> getGameDetail(Long rawgId) {
+
+	    return restClient.get()
+	            .uri(uriBuilder -> uriBuilder
+	                    .path("games/{id}")
+	                    .queryParam("key", apiKey)
+	                    .build(rawgId))
+	            .retrieve()
+	            .body(Map.class);
+	}
+	
+	@SuppressWarnings("unchecked")
+	public List<Map<String, Object>> getGameScreenshots(Long rawgId) {
+
+	    String url = "https://api.rawg.io/api/games/" + rawgId + "/screenshots?key=" + apiKey;
+
+	    RestTemplate restTemplate = new RestTemplate();
+
+	    Map<String, Object> response = restTemplate.getForObject(url, Map.class);
+
+	    return (List<Map<String, Object>>) response.get("results");
 	}
 
 }

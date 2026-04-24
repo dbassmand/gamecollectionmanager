@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Buscar juegos</title>
+</head>
+<body>
+
+<h1>Buscar juegos</h1>
+
+<div th:if="${error}" style="color: red;">
+    <p th:text="${error}"></p>
+</div>
+
+<div th:if="${success}" style="color: green;">
+    <p th:text="${success}"></p>
+</div>
+
+<!-- 🔍 FORMULARIO DE BÚSQUEDA -->
+<form action="/games/view" method="get">
+
+    <input type="text" name="query" placeholder="Buscar juego..." />
+
+    <button type="submit">Buscar</button>
+
+</form>
+
+<hr/>
+
+<!-- RESULTADOS -->
+<ul>
+    <li th:each="game : ${results}">
+
+    <span th:text="${game.name}"></span>
+
+    <!-- BOTÓN -->
+	<button type="button"
+	        th:data-rawg="${game.rawgId}"
+	        th:data-name="${game.name}"
+	        th:data-slug="${game.slug}"
+	        th:data-date="${game.releaseDate}"
+	        th:data-rating="${game.rating}"
+	        th:data-image="${game.backgroundImage}"
+	        onclick="openModalFromButton(this)">
+	    Guardar
+	</button>
+
+</li>
+</ul>
+
+<!-- MODAL -->
+<div id="modal" style="display:none; position:fixed; top:20%; left:30%; background:white; border:1px solid black; padding:20px;">
+
+    <h3>Selecciona colección</h3>
+
+    <form action="/games/add" method="post">
+
+        <!-- campos dinámicos -->
+        <input type="hidden" name="rawgId" id="rawgId">
+        <input type="hidden" name="name" id="name">
+        <input type="hidden" name="slug" id="slug">
+        <input type="hidden" name="releaseDate" id="releaseDate">
+        <input type="hidden" name="rating" id="rating">
+        <input type="hidden" name="backgroundImage" id="backgroundImage">
+        
+        <input type="hidden" name="query" th:value="${param.query}" />
+
+        <!-- selector -->
+        <select name="collectionId" required>
+            <option value="">-- Selecciona colección --</option>
+            <option th:each="col : ${collections}"
+                    th:value="${col.id}"
+                    th:text="${col.name}">
+            </option>
+        </select>
+
+        <br/><br/>
+
+        <button type="submit">Confirmar</button>
+        <button type="button" onclick="closeModal()">Cancelar</button>
+
+    </form>
+</div>
+
+<script>
+function openModalFromButton(button) {
+
+    document.getElementById("modal").style.display = "block";
+
+    document.getElementById("rawgId").value = button.dataset.rawg;
+    document.getElementById("name").value = button.dataset.name;
+    document.getElementById("slug").value = button.dataset.slug;
+    document.getElementById("releaseDate").value = button.dataset.date;
+    document.getElementById("rating").value = button.dataset.rating;
+    document.getElementById("backgroundImage").value = button.dataset.image;
+}
+
+function closeModal() {
+    document.getElementById("modal").style.display = "none";
+}
+</script>
+
+</body>
+</html>
