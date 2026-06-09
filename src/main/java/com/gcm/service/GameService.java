@@ -20,13 +20,16 @@ import com.gcm.repository.GameRepository;
 @Service
 public class GameService {
 	
-	private final RawgApiClient rawgApiClient;
-	
+	private final RawgApiClient rawgApiClient;	
 	private final GameRepository gameRepository;
 	
 	public GameService(RawgApiClient rawgApiClient, GameRepository gameRepository) {
 		this.rawgApiClient = rawgApiClient;
 		this.gameRepository = gameRepository;
+	}
+	
+	public List<Game> getAllGames(){
+		return gameRepository.findAll();
 	}
 	
 	public List<GameSearchResultDTO> searchGames(String query){
@@ -109,6 +112,19 @@ public class GameService {
 	    dto.setBackgroundImage((String) response.get("background_image"));
 	    dto.setReleased((String) response.get("released"));
 	    dto.setRating(response.get("rating") != null ? ((Number) response.get("rating")).doubleValue() : 0);
+	    dto.setMetacritic(response.get("metacritic") != null ? ((Number) response.get("metacritic")).intValue() : null);
+	    
+	    // developers
+
+	    List<Map<String, Object>> developers =(List<Map<String, Object>>) response.get("developers");
+
+	    if (developers != null) {
+	    	dto.setDevelopers(developers.stream()
+	                      .map(dev -> (String) dev.get("name"))
+	                      .toList()
+	        );
+	    }
+	    
 	    dto.setSlug((String) response.get("slug"));
 
 	    // genres
@@ -135,20 +151,25 @@ public class GameService {
 	                .map(p -> (String) p.get("name"))
 	                .toList());
 	    }
+	    
+	    //Clasificacion Edades
 
-	    // developers
-	    List<Map<String, Object>> developers = (List<Map<String, Object>>) response.get("developers");
-	    if (developers != null) {
-	        dto.setDevelopers(developers.stream()
-	                .map(d -> (String) d.get("name"))
-	                .toList());
+	    Map<String, Object> esrb =
+	            (Map<String, Object>) response.get("esrb_rating");
+
+	    if (esrb != null) {
+	        dto.setEsrbRating((String) esrb.get("name"));
 	    }
+	    
+	    //Sitio web oficial
+	    dto.setWebsite((String) response.get("website"));
 
 	    // tags
 	    List<Map<String, Object>> tags = (List<Map<String, Object>>) response.get("tags");
 	    if (tags != null) {
 	        dto.setTags(tags.stream()
 	                .map(t -> (String) t.get("name"))
+	                .limit(8)
 	                .toList());
 	    }
 	    
@@ -163,6 +184,32 @@ public class GameService {
 	    }
 
 	    return dto;
+	}
+	
+	public List<Game> getLatestGames(){
+		return gameRepository.findTop3ByOrderByCreatedAtDesc();
+	}
+	
+	public List<GameSearchResultDTO> getHotGames() {
+
+		RawgSearchResponseDTO response =
+	            rawgApiClient.getHotGames();
+
+	    return response.getResults()
+	            .stream()
+	            .map(this::mapToSearchResult)
+	            .toList();
+	}
+	
+	public List<GameSearchResultDTO> getDiscoverGames() {
+
+	    RawgSearchResponseDTO response =
+	            rawgApiClient.getDiscoverGames();
+
+	    return response.getResults()
+	            .stream()
+	            .map(this::mapToSearchResult)
+	            .toList();
 	}
 	
 }

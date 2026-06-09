@@ -1,0 +1,11 @@
+.game-cover {
+    max-width: 400px;
+}
+
+.game-card {
+    margin-bottom: 20px;
+}
+
+.game-screenshots img {
+    border-radius: 8px;
+}

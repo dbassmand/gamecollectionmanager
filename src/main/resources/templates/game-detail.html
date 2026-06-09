@@ -1,88 +1,198 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Detalle del juego</title>
+    <title>Detalle del juego</title>    
+     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 
-<h1 th:text="${game.name}"></h1>
+<div th:replace="~{fragments/header :: header}"></div>
 
-<img th:src="${game.backgroundImage}" width="400"/>
+<div class="container mt-4">
 
-<p><strong>Ya en colecciones:</strong></p>
+		<h1 class="display-4" th:text="${game.name}"></h1>
 
-<ul th:if="${collectionsWithGame != null and !collectionsWithGame.isEmpty()}">
-    <li th:each="col : ${collectionsWithGame}"
-        th:text="${col.name}">
-    </li>
-</ul>
+		<div class="card mb-4">
 
-<p th:if="${collectionsWithGame == null or collectionsWithGame.isEmpty()}">
-    No está en ninguna colección
-</p>
+   <div class="row">
 
-<p><strong>Rating:</strong> <span th:text="${game.rating}"></span></p>
+    <!-- IZQUIERDA -->
+    <div class="col-md-5">
 
-<p><strong>Fecha lanzamiento:</strong> 
-    <span th:text="${game.released}"></span>
-</p>
+        <div class="card mb-4">
 
-<p><strong>Slug:</strong> <span th:text="${game.slug}"></span></p>
+            <img th:src="${game.backgroundImage}"
+                 class="img-fluid rounded game-cover">
 
-<p><strong>Géneros:</strong></p>
+            <div class="card-body">
 
-<ul>
-    <li th:each="genre : ${game.genres}"
-        th:text="${genre}">
-    </li>
-</ul>
+                <h5 class="card-title"
+                    th:text="${game.name}">
+                </h5>
 
-<p><strong>Plataformas:</strong></p>
+                <p class="card-text">
+                    <strong>Rating:</strong>
+                    <span th:text="${game.rating}"></span>
+                </p>
 
-<ul>
-    <li th:each="platform : ${game.platforms}"
-        th:text="${platform}">
-    </li>
-</ul>
-<p><strong>Descripción:</strong></p>
-<div th:utext="${game.description}"></div>
+                <p class="card-text">
+                    <strong>Lanzamiento:</strong>
+                    <span th:text="${game.released}"></span>
+                </p>
 
-<p><strong>Capturas:</strong></p>
+            </div>
 
-<div>
-    <img th:each="img : ${game.screenshots}"
-         th:src="${img}"
-         style="width:200px; margin:5px;" />
+        </div>
+
+    </div>
+
+    <!-- DERECHA -->
+    <div class="col-md-7">
+
+        <h5>Colecciones</h5>
+
+        <ul th:if="${collectionsWithGame != null and !collectionsWithGame.isEmpty()}">
+            <li th:each="col : ${collectionsWithGame}"
+                th:text="${col.name}">
+            </li>
+        </ul>
+
+        <p th:if="${collectionsWithGame == null or collectionsWithGame.isEmpty()}">
+            No está en ninguna colección
+        </p>
+
+        <p>
+            <strong>Slug:</strong>
+            <span th:text="${game.slug}"></span>
+        </p>
+               
+        <p th:if="${game.metacritic != null}">
+    		<strong>Metacritic:</strong>
+    		<span th:text="${game.metacritic}"></span>
+		</p>
+		
+		<div th:if="${game.developers != null and !game.developers.isEmpty()}">
+
+    	<h5>Desarrolladores</h5>
+
+   		 <ul>
+        	<li th:each="developer : ${game.developers}"
+            th:text="${developer}">
+        	</li>
+    	</ul>
+
+		</div>
+		
+		<div th:if="${game.publishers != null and !game.publishers.isEmpty()}">
+
+    		<h5>Publishers</h5>
+
+    			<ul>
+        			<li th:each="publisher : ${game.publishers}"
+            		th:text="${publisher}">
+       				 </li>
+    			</ul>
+
+		</div>
+				
+		
+		<div th:if="${game.website != null and !game.website.isEmpty()}">
+
+		    <h5>Sitio oficial</h5>
+		
+		    <a th:href="${game.website}"
+		       target="_blank"
+		       class="btn btn-primary btn-sm">
+		        🌐 Visitar web
+		    </a>
+		
+		</div>
+
+        <h5>Géneros</h5>
+
+        <ul>
+            <li th:each="genre : ${game.genres}"
+                th:text="${genre}">
+            </li>
+        </ul>
+
+        <h5>Plataformas</h5>
+
+        <ul>
+            <li th:each="platform : ${game.platforms}"
+                th:text="${platform}">
+            </li>
+        </ul>
+        
+        <div th:if="${game.esrbRating != null}">
+			<p>
+			    <strong>Clasificación ESRB:</strong>
+			    <span th:text="${game.esrbRating}"></span>
+			</p>
+		</div>
+        
+        <div th:if="${game.tags != null and !game.tags.isEmpty()}">
+
+		    <h5>Tags</h5>
+		
+		    <div class="d-flex flex-wrap gap-2">
+		
+		        <span th:each="tag : ${game.tags}"
+		              class="badge bg-secondary"
+		              th:text="${tag}">
+		        </span>
+	
+	    </div>
+
 </div>
 
-<br/>
+    </div>
 
-<h3>Añadir a colección</h3>
+</div>
+			<strong>Descripción:</strong>
+		
+		<div th:utext="${game.description}"></div>
 
-<form action="/games/add" method="post">
+		<p>
+			<strong>Capturas:</strong>
+		</p>
 
-    <!-- datos del juego -->
-    <input type="hidden" name="rawgId" th:value="${game.id}" />
-    <input type="hidden" name="name" th:value="${game.name}" />
-    <input type="hidden" name="slug" th:value="${game.slug}" />
-    <input type="hidden" name="releaseDate" th:value="${game.released}" />
-    <input type="hidden" name="rating" th:value="${game.rating}" />
-    <input type="hidden" name="backgroundImage" th:value="${game.backgroundImage}" />
+		<div>
+			<img th:each="img : ${game.screenshots}" th:src="${img}"
+				style="width: 200px; margin: 5px;" />
+		</div>
 
-    <!-- selector de colección -->
-    <select name="collectionId" required>
-        <option value="">-- Selecciona colección --</option>
-       <option th:each="col : ${collections}"
-	        th:value="${col.id}"
-	        th:text="${col.name + (collectionsWithGame.contains(col) ? ' (ya añadido)' : '')}">
-		</option>
-    </select>
+		<br />
 
-    <button type="submit">Guardar</button>
+		<h3>Añadir a colección</h3>
 
-</form>
+		<form action="/games/add" method="post">
 
-<a href="/collections/view">← Volver a colecciones</a>
+			<!-- datos del juego -->
+			<input type="hidden" name="rawgId" th:value="${game.id}" /> <input
+				type="hidden" name="name" th:value="${game.name}" /> <input
+				type="hidden" name="slug" th:value="${game.slug}" /> <input
+				type="hidden" name="releaseDate" th:value="${game.released}" /> <input
+				type="hidden" name="rating" th:value="${game.rating}" /> <input
+				type="hidden" name="backgroundImage"
+				th:value="${game.backgroundImage}" />
+
+			<!-- selector de colección -->
+			<select name="collectionId" required>
+				<option value="">-- Selecciona colección --</option>
+				<option th:each="col : ${collections}" th:value="${col.id}"
+					th:text="${col.name + (collectionsWithGame.contains(col) ? ' (ya añadido)' : '')}">
+				</option>
+			</select>
+
+			<button type="submit">Guardar</button>
+
+		</form>
+
+		<a href="/collections/view">← Volver a colecciones</a>
+
+	</div>
 
 </body>
 </html>

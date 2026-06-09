@@ -1,6 +1,10 @@
 package com.gcm.controller;
 
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,7 +30,19 @@ public class CollectionViewController {
 	
 	@GetMapping("collections/view")
 	public String viewCollections(Model model) {
-		model.addAttribute("collections", collectionService.getAllCollections());
+		
+		List<Collection> collections = collectionService.getAllCollections();
+		
+		Map<Long, Integer> collectionSizes = new HashMap<>();
+		
+		for(Collection col : collections) {
+			
+			int size = collectionGameService.getGamesFromCollection(col.getId()).size();
+			collectionSizes.put(col.getId(), size);
+		}
+		
+		model.addAttribute("collections", collections);
+		model.addAttribute("collectionSizes", collectionSizes);
 		
 		return "collections";
 	}
@@ -34,9 +50,11 @@ public class CollectionViewController {
 	@GetMapping("/collections/{id}/view")
 	public String viewCollection(@PathVariable Long id, Model model) {
 		
-		model.addAttribute("games", collectionGameService.getGamesFromCollection(id));
+		Collection collection =collectionService.getCollectionById(id);
 		
+		model.addAttribute("games", collectionGameService.getGamesFromCollection(id));		
 		model.addAttribute("collectionId", id);
+		model.addAttribute("collection", collection);
 		
 		return "collection";
 	}
@@ -62,6 +80,19 @@ public class CollectionViewController {
 	    }
 
 	    return "redirect:/collections/view";
+	}
+	
+	@PostMapping("/collections/{id}/delete")
+	public String deleteCollection(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+		
+		try {
+			collectionService.deleteCollection(id);
+			redirectAttributes.addFlashAttribute("success", "Colección eliminada");
+		} catch (Exception e) {
+			redirectAttributes.addFlashAttribute("error","No se pudo eliminar colección");
+		}
+		
+		return "redirect:/collections/view";
 	}
 
 }

@@ -2,8 +2,13 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Buscar juegos</title>
+         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<div class="container mt-4">
 
 <h1>Buscar juegos</h1>
 
@@ -16,36 +21,93 @@
 </div>
 
 <!-- 🔍 FORMULARIO DE BÚSQUEDA -->
-<form action="/games/view" method="get">
+<form action="/games/view"
+      method="get"
+      class="row g-2 mb-4">
 
-    <input type="text" name="query" placeholder="Buscar juego..." />
+    <div class="col-md-6">
 
-    <button type="submit">Buscar</button>
+        <input type="text"
+               name="query"
+               class="form-control"
+               placeholder="Buscar juego...">
+
+    </div>
+
+    <div class="col-auto">
+
+        <button type="submit"
+                class="btn btn-primary">
+            Buscar
+        </button>
+
+    </div>
 
 </form>
 
 <hr/>
 
 <!-- RESULTADOS -->
-<ul>
-    <li th:each="game : ${results}">
+<div class="row">
 
-    <span th:text="${game.name}"></span>
+    <div class="col-md-4 mb-4"
+         th:each="game : ${results}">
 
-    <!-- BOTÓN -->
-	<button type="button"
-	        th:data-rawg="${game.rawgId}"
-	        th:data-name="${game.name}"
-	        th:data-slug="${game.slug}"
-	        th:data-date="${game.releaseDate}"
-	        th:data-rating="${game.rating}"
-	        th:data-image="${game.backgroundImage}"
-	        onclick="openModalFromButton(this)">
-	    Guardar
-	</button>
+        <div class="card h-100 shadow-sm">
 
-</li>
-</ul>
+            <img th:if="${game.backgroundImage != null}"
+                 th:src="${game.backgroundImage}"
+                 class="card-img-top"
+                 alt="Cover">
+
+            <div class="card-body">
+
+                <h5 class="card-title"
+                    th:text="${game.name}">
+                </h5>
+
+                <p th:if="${game.rating != null}"
+                   class="card-text">
+
+                    ⭐ <span th:text="${game.rating}"></span>
+
+                </p>
+
+                <p th:if="${game.releaseDate != null}"
+                   class="text-muted">
+
+                    <span th:text="${game.releaseDate}"></span>
+
+                </p>
+
+            </div>
+
+            <div class="card-footer bg-white">
+
+                <a th:href="@{/games/rawg/{rawgId}(rawgId=${game.rawgId})}"
+                   class="btn btn-outline-primary btn-sm">
+                    Ver detalles
+                </a>
+
+                <button type="button"
+                        class="btn btn-success btn-sm"
+                        th:data-rawg="${game.rawgId}"
+                        th:data-name="${game.name}"
+                        th:data-slug="${game.slug}"
+                        th:data-date="${game.releaseDate}"
+                        th:data-rating="${game.rating}"
+                        th:data-image="${game.backgroundImage}"
+                        onclick="openModalFromButton(this)">
+                    Guardar
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
 
 <!-- MODAL -->
 <div id="modal" style="display:none; position:fixed; top:20%; left:30%; background:white; border:1px solid black; padding:20px;">
@@ -98,6 +160,6 @@ function closeModal() {
     document.getElementById("modal").style.display = "none";
 }
 </script>
-
+</div>
 </body>
 </html>

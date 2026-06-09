@@ -1,43 +1,85 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Colecciones</title>
+<title>Colecciones</title>
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+	rel="stylesheet">
 </head>
 <body>
 
-<h1>Mis colecciones</h1>
+	<div th:replace="~{fragments/header :: header}"></div>
 
-<!-- MENSAJES -->
-<div th:if="${error}" style="color:red;">
-    <p th:text="${error}"></p>
-</div>
+	<div class="container mt-4">
 
-<div th:if="${success}" style="color:green;">
-    <p th:text="${success}"></p>
-</div>
+		<h1>Mis colecciones</h1>
 
-<hr/>
+		<!-- MENSAJES -->
+		<div th:if="${error}" style="color: red;">
+			<p th:text="${error}"></p>
+		</div>
 
-<!-- CREAR COLECCIÓN -->
-<h2>Crear nueva colección</h2>
+		<div th:if="${success}" style="color: green;">
+			<p th:text="${success}"></p>
+		</div>
 
-<form action="/collections/add" method="post">
-    <input type="text" name="name" placeholder="Nombre de la colección" required />
-    <button type="submit">Crear</button>
-</form>
+		<hr />
 
-<hr/>
+		<!-- CREAR COLECCIÓN -->
+		<h2>Crear nueva colección</h2>
 
-<!-- LISTADO -->
-<h2>Listado de colecciones</h2>
+		<form action="/collections/add" method="post">
+			<input type="text" name="name" placeholder="Nombre de la colección"
+				required />
+			<button type="submit">Crear</button>
+		</form>
 
-<ul>
-    <li th:each="col : ${collections}">
-        <a th:href="@{'/collections/' + ${col.id} + '/view'}"
-           th:text="${col.name}">
-        </a>
-    </li>
-</ul>
+		<hr />
 
+		<!-- LISTADO -->
+		<h2 class="mb-4">Listado de  colecciones</h2>
+
+		<div class="row">
+
+			<div class="col-md-4 mb-4" th:each="col : ${collections}">
+
+				<div class="card h-100">
+
+					<div class="card-body">
+
+						<h5 class="card-title" th:text="${col.name}"></h5>
+
+						<p class="card-text text-muted">
+
+							<span th:text="${collectionSizes[col.id]}"></span> juegos
+
+						</p>
+
+						<p class="card-text text-muted">Colección de juegos</p>
+
+					</div>
+
+					<div class="card-footer bg-white">
+
+						<a th:href="@{'/collections/' + ${col.id} + '/view'}"
+							class="btn btn-primary btn-sm"> Abrir </a>
+
+						<form th:action="@{'/collections/' + ${col.id} + '/delete'}"
+							method="post" style="display: inline;">
+
+							<button type="submit" class="btn btn-outline-danger btn-sm"
+								onclick="return confirm('¿Eliminar colección?')">
+								Eliminar</button>
+
+						</form>
+
+					</div>
+
+				</div>
+
+			</div>
+
+		</div>
+	</div>
 </body>
 </html>

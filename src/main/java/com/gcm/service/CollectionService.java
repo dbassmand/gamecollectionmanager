@@ -32,5 +32,16 @@ public class CollectionService {
 	public List<Collection> getAllCollections(){
 		return collectionRepository.findAll();
 	}
+	
+	public void deleteCollection(Long id) {
+		collectionRepository.deleteById(id);
+	}
+	
+	public Collection getCollectionById(Long id) {
+
+	    return collectionRepository
+	            .findById(id)
+	            .orElseThrow();
+	}
 
 }

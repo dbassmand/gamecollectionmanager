@@ -1,5 +1,7 @@
 package com.gcm.controller;
 
+import java.util.Collections;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -74,6 +76,20 @@ public class GameViewController {
 	    	    collectionGameService.getCollectionsByGameId(game.getId())
 	    	);
 
+	    return "game-detail";
+	}
+	
+	@GetMapping("/games/rawg/{rawgId}")
+	public String viewRawgGame(@PathVariable Long rawgId, Model model) {
+
+	    GameDetailDTO detail = gameService.getGameDetail(rawgId);
+
+	    model.addAttribute("game", detail);
+
+	    model.addAttribute("collections", collectionService.getAllCollections());
+	    
+	    model.addAttribute("collectionsWithGame", Collections.emptyList());
+	    
 	    return "game-detail";
 	}
 	

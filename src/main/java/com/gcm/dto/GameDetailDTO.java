@@ -16,6 +16,9 @@ public class GameDetailDTO {
     private String released;
     private double rating;
     private String slug;
+    private Integer metacritic;
+    private String esrbRating;
+    private String website;
 
     // listas útiles
     private List<String> genres;
